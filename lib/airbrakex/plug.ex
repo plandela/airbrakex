@@ -5,27 +5,27 @@ defmodule Airbrakex.Plug do
       use Plug.ErrorHandler
 
       # Exceptions raised on non-existant Plug routes are ignored
-      defp handle_errors(conn, %{reason: %FunctionClauseError{function: :do_match}} = ex) do
+      def handle_errors(conn, %{reason: %FunctionClauseError{function: :do_match}} = ex) do
         nil
       end
 
       if :code.is_loaded(Phoenix) do
         # Exceptions raised on non-existant Phoenix routes are ignored
-        defp handle_errors(conn, %{reason: %Phoenix.Router.NoRouteError{}} = _ex) do
+        def handle_errors(conn, %{reason: %Phoenix.Router.NoRouteError{}} = _ex) do
           nil
         end
 
         # Exceptions raised on "not acceptable error" ignored
-        defp handle_errors(conn, %{reason: %Phoenix.NotAcceptableError{}} = _ex) do
+        def handle_errors(conn, %{reason: %Phoenix.NotAcceptableError{}} = _ex) do
           nil
         end
 
-        defp handle_errors(conn, %{reason: %Plug.Conn.InvalidQueryError{}} = _ex) do
+        def handle_errors(conn, %{reason: %Plug.Conn.InvalidQueryError{}} = _ex) do
           nil
         end
       end
 
-      defp handle_errors(conn, %{kind: kind, reason: reason, stack: stack}) do
+      def handle_errors(conn, %{kind: kind, reason: reason, stack: stack}) do
         meta = build_metadata(conn)
 
         Airbrakex.ExceptionParser.parse(kind, reason, stack)
